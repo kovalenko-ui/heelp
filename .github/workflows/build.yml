@@ -13,21 +13,24 @@ jobs:
       - name: Build SysSweep_Native.exe
         shell: cmd
         run: |
-          dir /b
-          if not exist SysSweep_Native.cpp (
-            echo ERROR: SysSweep_Native.cpp not found in repo root!
-            exit /b 1
-          )
           set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
           set "VSDIR="
-          for /f "usebackq tokens=*" %%i in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualComponent.VC.Tools.x86.x64 -property installationPath`) do set "VSDIR=%%i"
-          echo VSDIR=%VSDIR%
-          if not defined VSDIR (
-            echo ERROR: MSVC not found
-            exit /b 1
+          if exist "%VSWHERE%" (
+            for /f "usebackq tokens=*" %%i in (`"%VSWHERE%" -latest -products * -property installationPath`) do set "VSDIR=%%i"
           )
-          call "%VSDIR%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
-          cl /O2 /EHsc /MT /DUNICODE /D_UNICODE SysSweep_Native.cpp /Fe:SysSweep_Native.exe /link /SUBSYSTEM:WINDOWS comctl32.lib shell32.lib user32.lib gdi32.lib || exit /b 1
+          echo VSDIR=%VSDIR%
+          if defined VSDIR if exist "%VSDIR%\VC\Auxiliary\Build\vcvars64.bat" (
+            call "%VSDIR%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+            cl /O2 /EHsc /MT /DUNICODE /D_UNICODE SysSweep_Native.cpp /Fe:SysSweep_Native.exe /link /SUBSYSTEM:WINDOWS comctl32.lib shell32.lib user32.lib gdi32.lib || exit /b 1
+            goto :done
+          )
+          where g++.exe >nul 2>nul && (
+            g++.exe -O2 -municode -mwindows -static -o SysSweep_Native.exe SysSweep_Native.cpp -lcomctl32 -lshell32 -luser32 -lgdi32 || exit /b 1
+            goto :done
+          )
+          echo ERROR: Neither MSVC nor MinGW g++ found
+          exit /b 1
+          :done
       - uses: actions/upload-artifact@v4
         with:
           name: SysSweep_Native_EXE
