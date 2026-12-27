@@ -17,6 +17,89 @@
 #pragma comment(lib, "user32.lib")
 #pragma comment(lib, "gdi32.lib")
 #pragma comment(linker,"\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
+namespace GuardedTheme {
+    constexpr COLORREF BgMain     = RGB(15, 23, 42);
+    constexpr COLORREF BgPanel    = RGB(24, 34, 54);
+    constexpr COLORREF BgHeader   = RGB(10, 65, 130);
+    constexpr COLORREF BgRowAlt   = RGB(20, 30, 48);
+    constexpr COLORREF BgSelected = RGB(30, 64, 110);
+    constexpr COLORREF BgChecked  = RGB(22, 52, 48);
+    constexpr COLORREF FgText     = RGB(226, 232, 240);
+    constexpr COLORREF FgMuted    = RGB(148, 163, 184);
+    constexpr COLORREF AccentBlue = RGB(2, 132, 199);
+    constexpr COLORREF AccentRed  = RGB(185, 28, 28);
+    constexpr COLORREF RiskSafe   = RGB(52, 211, 153);
+    constexpr COLORREF RiskWarn   = RGB(251, 191, 36);
+    constexpr COLORREF RiskHigh   = RGB(248, 113, 113);
+
+    inline HBRUSH BrushMain()   { static HBRUSH b = CreateSolidBrush(BgMain);   return b; }
+    inline HBRUSH BrushPanel()  { static HBRUSH b = CreateSolidBrush(BgPanel);  return b; }
+    inline HBRUSH BrushHeader() { static HBRUSH b = CreateSolidBrush(BgHeader); return b; }
+
+    inline COLORREF RiskColor(const wchar_t* risk) {
+        if (!risk) return FgText;
+        if (wcsstr(risk, L"Безоп") || wcsstr(risk, L"Safe") || wcsstr(risk, L"Low")) return RiskSafe;
+        if (wcsstr(risk, L"Высок") || wcsstr(risk, L"Защ")  || wcsstr(risk, L"High")) return RiskHigh;
+        return RiskWarn;
+    }
+
+    inline LRESULT HandleListCustomDraw(HWND hList, LPARAM lParam) {
+        auto* cd = reinterpret_cast<NMLVCUSTOMDRAW*>(lParam);
+        if (cd->nmcd.dwDrawStage == CDDS_PREPAINT) {
+            return CDRF_NOTIFYITEMDRAW;
+        }
+        if (cd->nmcd.dwDrawStage == CDDS_ITEMPREPAINT) {
+            int row = static_cast<int>(cd->nmcd.dwItemSpec);
+            UINT state = ListView_GetItemState(hList, row, LVIS_SELECTED);
+            BOOL checked = ListView_GetCheckState(hList, row);
+
+            wchar_t riskBuf[64] = {};
+            ListView_GetItemText(hList, row, 1, riskBuf, _countof(riskBuf));
+
+            if (state & LVIS_SELECTED) {
+                cd->clrTextBk = BgSelected;
+                cd->clrText   = RGB(255, 255, 255);
+            } else if (checked) {
+                cd->clrTextBk = BgChecked;
+                cd->clrText   = RiskSafe;
+            } else {
+                cd->clrTextBk = (row % 2 == 0) ? BgPanel : BgRowAlt;
+                cd->clrText   = RiskColor(riskBuf);
+            }
+            return CDRF_NEWFONT;
+        }
+        return CDRF_DODEFAULT;
+    }
+
+    inline LRESULT HandleBtnCustomDraw(HWND hWnd, UINT ctrlId, LPARAM lParam) {
+        auto* cd = reinterpret_cast<NMCUSTOMDRAW*>(lParam);
+        if (cd->dwDrawStage != CDDS_PREPAINT) return CDRF_DODEFAULT;
+
+        RECT rc = cd->rc;
+        COLORREF fill = BgPanel;
+        COLORREF border = RGB(51, 65, 85);
+        if (ctrlId == IDC_BTN_SCAN)  { fill = AccentBlue; border = AccentBlue; }
+        if (ctrlId == IDC_BTN_CLEAN) { fill = AccentRed;  border = AccentRed;  }
+        if (cd->uItemState & CDIS_SELECTED) fill = RGB(30, 41, 59);
+
+        HBRUSH br = CreateSolidBrush(fill);
+        HPEN   pn = CreatePen(PS_SOLID, 1, border);
+        HGDIOBJ oldB = SelectObject(cd->hdc, br);
+        HGDIOBJ oldP = SelectObject(cd->hdc, pn);
+        RoundRect(cd->hdc, rc.left, rc.top, rc.right, rc.bottom, 6, 6);
+        SelectObject(cd->hdc, oldB);
+        SelectObject(cd->hdc, oldP);
+        DeleteObject(br);
+        DeleteObject(pn);
+
+        wchar_t text[128] = {};
+        GetWindowTextW(cd->hdr.hwndFrom, text, _countof(text));
+        SetBkMode(cd->hdc, TRANSPARENT);
+        SetTextColor(cd->hdc, RGB(255, 255, 255));
+        DrawTextW(cd->hdc, text, -1, &rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+        return CDRF_SKIPDEFAULT;
+    }
+}
 namespace {
 
 enum ControlId {
