@@ -78,8 +78,8 @@ namespace GuardedTheme {
         RECT rc = cd->rc;
         COLORREF fill = BgPanel;
         COLORREF border = RGB(51, 65, 85);
-        if (ctrlId == IDC_BTN_SCAN)  { fill = AccentBlue; border = AccentBlue; }
-        if (ctrlId == IDC_BTN_CLEAN) { fill = AccentRed;  border = AccentRed;  }
+   // if (ctrlId == IDC_BTN_SCAN) { fill = AccentBlue; border = AccentBlue; }
+    // if (ctrlId == IDC_BTN_CLEAN) { fill = AccentRed; border = AccentRed; }
         if (cd->uItemState & CDIS_SELECTED) fill = RGB(30, 41, 59);
 
         HBRUSH br = CreateSolidBrush(fill);
