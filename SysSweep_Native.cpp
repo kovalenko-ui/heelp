@@ -477,14 +477,22 @@ static void RunScan() {
         profIdx == 18 || profIdx == 20 || profIdx == 21 || profIdx == 22 || profIdx == 23) {
         for (const auto& r : roots) {
             if (g_app.cancelScan) break;
-            if (profIdx == 9)  ScanDirRecursive(r, L"Huge >100MB", L"huge", enforceAge, 30, 104857600ULL, nullptr, nowFt, g_app.allItems);
-            if (profIdx == 10 || profIdx == 21) ScanDirRecursive(r, L"Installers", L"archive", enforceAge, 14, 20971520ULL, {L".msi", L".cab", L".iso", L".7z", L".zip", L".rar"}, nowFt, g_app.allItems);
-            if (profIdx == 12) ScanDirRecursive(r, L"Zero-Byte", L"zero", enforceAge, 7, 0, nullptr, nowFt, g_app.allItems);
-            if (profIdx == 18) ScanDirRecursive(r, L"Logs Only", L"logs", enforceAge, 7, 0, {L".log", L".etl", L".evtx", L".evt"}, nowFt, g_app.allItems);
-            if (profIdx == 19) ScanDirRecursive(r, L"Crash Dumps", L"dumps", false, 0, 0, {L".dmp", L".mdmp", L".hdmp"}, nowFt, g_app.allItems);
-            if (profIdx == 20) ScanDirRecursive(r, L"Temp/Bak", L"tempbak", false, 0, 0, {L".tmp", L".bak", L".old", L".chk"}, nowFt, g_app.allItems);
-            if (profIdx == 22) ScanDirRecursive(r, L"Disk Images", L"iso", enforceAge, 14, 524288000ULL, {L".iso", L".img", L".vhd", L".vhdx", L".wim"}, nowFt, g_app.allItems);
-            if (profIdx == 23) ScanDirRecursive(r, L"Video >1GB", L"video", enforceAge, 30, 1073741824ULL, {L".mp4", L".mkv", L".avi", L".mov", L".wmv"}, nowFt, g_app.allItems);
+           static const std::vector<std::wstring> kEmptyExts = {};
+            static const std::vector<std::wstring> kInstallerExts = {L".msi", L".cab", L".iso", L".7z", L".zip", L".rar"};
+            static const std::vector<std::wstring> kLogExts = {L".log", L".etl", L".evtx", L".evt"};
+            static const std::vector<std::wstring> kDumpExts = {L".dmp", L".mdmp", L".hdmp"};
+            static const std::vector<std::wstring> kTempBakExts = {L".tmp", L".bak", L".old", L".chk"};
+            static const std::vector<std::wstring> kDiskImgExts = {L".iso", L".img", L".vhd", L".vhdx", L".wim"};
+            static const std::vector<std::wstring> kVideoExts = {L".mp4", L".mkv", L".avi", L".mov", L".wmv"};
+
+            if (profIdx == 9)  ScanDirRecursive(r, L"Huge >100MB", L"huge", enforceAge, 30, 104857600ULL, kEmptyExts, nowFt, g_app.allItems);
+            if (profIdx == 10 || profIdx == 21) ScanDirRecursive(r, L"Installers", L"archive", enforceAge, 14, 20971520ULL, kInstallerExts, nowFt, g_app.allItems);
+            if (profIdx == 12) ScanDirRecursive(r, L"Zero-Byte", L"zero", enforceAge, 7, 0, kEmptyExts, nowFt, g_app.allItems);
+            if (profIdx == 18) ScanDirRecursive(r, L"Logs Only", L"logs", enforceAge, 7, 0, kLogExts, nowFt, g_app.allItems);
+            if (profIdx == 19) ScanDirRecursive(r, L"Crash Dumps", L"dumps", false, 0, 0, kDumpExts, nowFt, g_app.allItems);
+            if (profIdx == 20) ScanDirRecursive(r, L"Temp/Bak", L"tempbak", false, 0, 0, kTempBakExts, nowFt, g_app.allItems);
+            if (profIdx == 22) ScanDirRecursive(r, L"Disk Images", L"iso", enforceAge, 14, 524288000ULL, kDiskImgExts, nowFt, g_app.allItems);
+            if (profIdx == 23) ScanDirRecursive(r, L"Video >1GB", L"video", enforceAge, 30, 1073741824ULL, kVideoExts, nowFt, g_app.allItems);
         }
     }
 
