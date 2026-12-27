@@ -837,13 +837,36 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
         case WM_DESTROY:
             PostQuitMessage(0);
             return 0;
+        if (msg == WM_ERASEBKGND) {
+            RECT rc;
+            GetClientRect(hwnd, &rc);
+            FillRect(reinterpret_cast<HDC>(wParam), &rc, GuardedTheme::BrushMain());
+            return 1;
+        }
+        if (msg == WM_CTLCOLORSTATIC || msg == WM_CTLCOLOREDIT || msg == WM_CTLCOLORBTN) {
+            HDC hdc = reinterpret_cast<HDC>(wParam);
+            SetTextColor(hdc, GuardedTheme::FgText);
+            SetBkColor(hdc, GuardedTheme::BgPanel);
+            return reinterpret_cast<LRESULT>(GuardedTheme::BrushPanel());
+        }
+        if (msg == WM_NOTIFY) {
+            auto* hdr = reinterpret_cast<NMHDR*>(lParam);
+            if (hdr && hdr->code == NM_CUSTOMDRAW) {
+                if (hdr->hwndFrom == g_app.listFiles) {
+                 return GuardedTheme::HandleListCustomDraw(g_app.listFiles, lParam);
+                }
+                if (hdr->idFrom == IDC_BTN_SCAN || hdr->idFrom == IDC_BTN_CLEAN) {
+                    return GuardedTheme::HandleBtnCustomDraw(hwnd, static_cast<UINT>(hdr->idFrom), lParam);
+                }
+            }
+        }
     }
     return DefWindowProcW(hwnd, msg, wParam, lParam);
 }
 
 } // namespace
 
-int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
+
     INITCOMMONCONTROLSEX icc{ sizeof(icc), ICC_LISTVIEW_CLASSES | ICC_PROGRESS_CLASS };
     InitCommonControlsEx(&icc);
 
@@ -852,7 +875,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
     wc.lpfnWndProc = WndProc;
     wc.hInstance = hInstance;
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
+    wc.hbrBackground = GuardedTheme::BrushMain();
     wc.lpszClassName = L"SysSweepCppWnd";
     RegisterClassExW(&wc);
 
