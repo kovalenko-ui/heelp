@@ -855,9 +855,9 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
                 if (hdr->hwndFrom == g_app.listFiles) {
                  return GuardedTheme::HandleListCustomDraw(g_app.listFiles, lParam);
                 }
-                if (hdr->idFrom == IDC_BTN_SCAN || hdr->idFrom == IDC_BTN_CLEAN) {
-                    return GuardedTheme::HandleBtnCustomDraw(hwnd, static_cast<UINT>(hdr->idFrom), lParam);
-                }
+                // if (hdr->idFrom == IDC_BTN_SCAN || hdr->idFrom == IDC_BTN_CLEAN) {
+//     return GuardedTheme::HandleBtnCustomDraw(hwnd, static_cast<UINT>(hdr->idFrom), lParam);
+// }
             }
         }
     }
