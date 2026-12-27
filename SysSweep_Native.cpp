@@ -103,12 +103,12 @@ namespace GuardedTheme {
 namespace {
 
 enum ControlId {
+    IDC_BTN_SCAN = 1099,
+    IDC_BTN_CLEAN = 1100,
     IDC_CMB_DRIVE = 1001,
     IDC_BTN_REFRESH,
     IDC_CMB_PROFILE,
-    IDC_BTN_SCAN,
     IDC_BTN_CANCEL,
-    IDC_BTN_CLEAN,
     IDC_BTN_CHECK_SAFE,
     IDC_BTN_UNCHECK,
     IDC_CHK_DRYRUN,
@@ -873,7 +873,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
 WNDCLASSEXW wc{};
 wc.cbSize = sizeof(wc);
 wc.lpfnWndProc = WndProc;
-wc.hInstance = hInstance;В
+wc.hInstance = hInstance;
 wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
 wc.hbrBackground = GuardedTheme::BrushMain();
 wc.lpszClassName = L"SysSweepCppWnd";
