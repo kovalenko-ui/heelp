@@ -870,14 +870,14 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
     INITCOMMONCONTROLSEX icc{ sizeof(icc), ICC_LISTVIEW_CLASSES | ICC_PROGRESS_CLASS };
     InitCommonControlsEx(&icc);
 
-    WNDCLASSEXW wc{};
-    wc.cbSize = sizeof(wc);
-    wc.lpfnWndProc = WndProc;
-    wc.hInstance = hInstance;
-    wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    wc.hbrBackground = GuardedTheme::BrushMain();
-    wc.lpszClassName = L"SysSweepCppWnd";
-    RegisterClassExW(&wc);
+WNDCLASSEXW wc{};
+wc.cbSize = sizeof(wc);
+wc.lpfnWndProc = WndProc;
+wc.hInstance = hInstance;В
+wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+wc.hbrBackground = GuardedTheme::BrushMain();
+wc.lpszClassName = L"SysSweepCppWnd";
+RegisterClassExW(&wc);
 
     HWND hwnd = CreateWindowExW(
         0, wc.lpszClassName, L"SysSweep C++ Native — Win32 Portable",
