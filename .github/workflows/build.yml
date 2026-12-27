@@ -21,7 +21,7 @@ jobs:
           echo VSDIR=%VSDIR%
           if defined VSDIR if exist "%VSDIR%\VC\Auxiliary\Build\vcvars64.bat" (
             call "%VSDIR%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
-            cl /O2 /EHsc /MT /DUNICODE /D_UNICODE SysSweep_Native.cpp /Fe:SysSweep_Native.exe /link /SUBSYSTEM:WINDOWS comctl32.lib shell32.lib user32.lib gdi32.lib || exit /b 1
+            cl /O2 /std:c++17 /EHsc /MT /DUNICODE /D_UNICODE SysSweep_Native.cpp /Fe:SysSweep_Native.exe /link /SUBSYSTEM:WINDOWS comctl32.lib shell32.lib user32.lib gdi32.lib || exit /b 1
             goto :done
           )
           where g++.exe >nul 2>nul && (
